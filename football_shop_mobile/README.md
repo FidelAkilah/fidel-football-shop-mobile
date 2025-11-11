@@ -117,3 +117,21 @@ Kapan: Perubahan di main(), initState(), enum, atau tambah dependency baru
 Cara: Tekan R (huruf besar) di terminal
 
 Contoh: Mengubah tema di MaterialApp atau menambahkan package baru
+
+
+# Tugas 8
+Jelaskan perbedaan antara Navigator.push() dan Navigator.pushReplacement() pada Flutter. Dalam kasus apa sebaiknya masing-masing digunakan pada aplikasi Football Shop kamu?
+Jawab:
+Navigator.push() menambahkan halaman baru ke atas stack navigasi sehingga pengguna dapat kembali ke halaman sebelumnya dengan tombol back, sedangkan Navigator.pushReplacement() menggantikan halaman saat ini dengan halaman baru sehingga halaman sebelumnya dihapus dari stack dan tombol back akan melewatinya. Dalam aplikasi Football Shop, saya menggunakan Navigator.push() ketika membuka form "Create Product" dari home agar user bisa kembali ke home setelah mengisi atau membatalkan form, sementara Navigator.pushReplacement() digunakan pada menu drawer untuk navigasi antar halaman utama (Home ↔ Add Product) agar mencegah penumpukan halaman yang tidak perlu di stack navigasi.
+
+Bagaimana kamu memanfaatkan hierarchy widget seperti Scaffold, AppBar, dan Drawer untuk membangun struktur halaman yang konsisten di seluruh aplikasi?
+Jawab:
+Menggunakan Scaffold sebagai struktur dasar di semua halaman (menu.dart dan productentry_form.dart) yang menyediakan layout material design standar, kemudian menambahkan AppBar dengan styling yang konsisten (background primary blue, text white bold, icon white) di setiap halaman untuk header yang seragam, dan memanggil widget LeftDrawer yang sama di semua halaman utama untuk menyediakan navigasi global yang accessible dari mana saja. Dengan pendekatan ini, perubahan pada AppBar atau Drawer cukup dilakukan di satu tempat dan otomatis berlaku di seluruh aplikasi, menciptakan user experience yang konsisten dimana user selalu tahu posisi mereka dan cara navigasi tetap sama di setiap halaman.
+
+Dalam konteks desain antarmuka, apa kelebihan menggunakan layout widget seperti Padding, SingleChildScrollView, dan ListView saat menampilkan elemen-elemen form? Berikan contoh penggunaannya dari aplikasi kamu.
+Jawab:
+Padding memberikan ruang bernapas pada UI dengan jarak konsisten 16px dari tepi layar sehingga form lebih nyaman dibaca, SingleChildScrollView mencegah overflow error ketika keyboard muncul dan memungkinkan user scroll untuk melihat semua field form (penting karena form saya memiliki 6 input fields yang bisa lebih panjang dari tinggi layar), dan ListView di drawer menyediakan scrolling otomatis untuk menu yang bisa bertambah banyak dengan performa lebih baik daripada Column. Dalam productentry_form.dart, saya menggunakan kombinasi SingleChildScrollView → Padding → Column dengan TextFormField dan SizedBox untuk spacing, memastikan form tetap usable bahkan saat keyboard muncul dan menutupi sebagian layar.
+
+Bagaimana kamu menyesuaikan warna tema agar aplikasi Football Shop memiliki identitas visual yang konsisten dengan brand toko?
+Jawab:
+Saya mendefinisikan tema di main.dart dengan primarySwatch: Colors.blue dan secondary: Colors.blueAccent[400], kemudian menggunakan Theme.of(context).colorScheme.primary secara konsisten di seluruh aplikasi untuk AppBar background, Drawer header, dan tombol Save, sehingga perubahan warna brand cukup dilakukan di satu tempat. Warna biru dipilih karena melambangkan kepercayaan dan sporting spirit yang cocok dengan toko sepak bola, dengan tambahan color coding untuk item cards (blue untuk informasi, green untuk inventory, red untuk action) yang membantu user memahami fungsi setiap button dengan cepat melalui visual cues yang konsisten.
