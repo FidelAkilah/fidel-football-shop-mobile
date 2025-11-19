@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:football_shop_mobile/screens/menu.dart';
 import 'package:football_shop_mobile/screens/productentry_form.dart';
+import 'package:football_shop_mobile/screens/product_entry_list.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
 
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
@@ -9,11 +12,12 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final request = context.watch<CookieRequest>();
     return Material(
       color: item.color,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        onTap: () {
+        onTap: () async {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
@@ -28,8 +32,24 @@ class ItemCard extends StatelessWidget {
                 builder: (context) => const ProductEntryFormPage(),
               ),
             );
+          } else if (item.name == "All Products") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ProductEntryListPage(),
+              ),
+            );
+          } else if (item.name == "My Products") { // <-- Tambahkan logika ini
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                // Panggilan untuk produk saya (My Products)
+                builder: (context) => const ProductEntryListPage(isMyProduct: true), 
+              ),
+            );
           }
         },
+
         child: Container(
           padding: const EdgeInsets.all(8),
           child: Center(

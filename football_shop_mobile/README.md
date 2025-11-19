@@ -135,3 +135,52 @@ Padding memberikan ruang bernapas pada UI dengan jarak konsisten 16px dari tepi 
 Bagaimana kamu menyesuaikan warna tema agar aplikasi Football Shop memiliki identitas visual yang konsisten dengan brand toko?
 Jawab:
 Saya mendefinisikan tema di main.dart dengan primarySwatch: Colors.blue dan secondary: Colors.blueAccent[400], kemudian menggunakan Theme.of(context).colorScheme.primary secara konsisten di seluruh aplikasi untuk AppBar background, Drawer header, dan tombol Save, sehingga perubahan warna brand cukup dilakukan di satu tempat. Warna biru dipilih karena melambangkan kepercayaan dan sporting spirit yang cocok dengan toko sepak bola, dengan tambahan color coding untuk item cards (blue untuk informasi, green untuk inventory, red untuk action) yang membantu user memahami fungsi setiap button dengan cepat melalui visual cues yang konsisten.
+
+
+# Tugas 9
+Jelaskan mengapa kita perlu membuat model Dart saat mengambil/mengirim data JSON? Apa konsekuensinya jika langsung memetakan Map<String, dynamic> tanpa model (terkait validasi tipe, null-safety, maintainability)?
+
+Jawab:
+embuat model Dart (seperti ProductEntry) saat berinteraksi dengan JSON adalah praktik terbaik karena memberikan validasi tipe yang kuat dan menjamin null-safety di seluruh aplikasi. Konsekuensinya jika langsung menggunakan Map<String, dynamic> adalah kode menjadi rentan terhadap runtime error (kesalahan saat program berjalan), karena kompiler tidak dapat memverifikasi bahwa kunci (keys) dan tipe data JSON yang diterima sesuai dengan yang diharapkan, sehingga menyulitkan maintainability (pemeliharaan) dan debugging (pencarian kesalahan).
+
+Apa fungsi package http dan CookieRequest dalam tugas ini? Jelaskan perbedaan peran http vs CookieRequest.
+
+Jawab:
+Package http menyediakan fungsionalitas dasar untuk melakukan permintaan HTTP (GET, POST, dll.) tanpa kemampuan khusus untuk mengelola sesi. Sementara itu, CookieRequest (dari pbp_django_auth) adalah wrapper di atas http yang secara spesifik dirancang untuk tugas ini; perannya adalah mengelola dan mengirimkan cookies sesi (seperti sessionid dan csrftoken) secara otomatis di setiap permintaan ke Django, yang sangat penting untuk menjaga status login dan melewati proteksi CSRF Django.
+
+Jelaskan mengapa instance CookieRequest perlu untuk dibagikan ke semua komponen di aplikasi Flutter.
+
+Jawab:
+Instance CookieRequest perlu dibagikan ke semua komponen (biasanya melalui Provider) karena instance tersebut menyimpan status sesi (apakah pengguna logged in atau tidak) dan cookies yang telah diperoleh saat proses login. Jika setiap komponen membuat instance baru, cookies sesi akan hilang, dan permintaan API (seperti membuat produk atau melihat daftar produk pengguna) akan dianggap sebagai permintaan yang tidak terautentikasi oleh Django.
+
+Jelaskan konfigurasi konektivitas yang diperlukan agar Flutter dapat berkomunikasi dengan Django. Mengapa kita perlu menambahkan 10.0.2.2 pada ALLOWED_HOSTS, mengaktifkan CORS dan pengaturan SameSite/cookie, dan menambahkan izin akses internet di Android? Apa yang akan terjadi jika konfigurasi tersebut tidak dilakukan dengan benar?
+
+Jawab:
+onfigurasi konektivitas melibatkan: 1) Menambahkan 10.0.2.2 pada ALLOWED_HOSTS Django agar Android Emulator dapat mengakses server lokal (karena localhost di emulator berbeda), 2) Mengaktifkan CORS (django-cors-headers) untuk mengizinkan permintaan lintas domain dari Flutter Web (Chrome) ke Django, 3) Menyesuaikan pengaturan SameSite/cookie agar cookies sesi dapat berfungsi dengan benar di konteks mobile/browser modern, dan 4) Menambahkan izin akses internet di Android (AndroidManifest.xml) agar aplikasi memiliki hak untuk mengirim permintaan jaringan. Jika konfigurasi ini tidak dilakukan dengan benar, koneksi akan gagal, menghasilkan error 400 Bad Request (karena ALLOWED_HOSTS atau CSRF) atau gagal terhubung/Network Error (karena masalah IP atau izin Android/CORS).
+
+Jelaskan mekanisme pengiriman data mulai dari input hingga dapat ditampilkan pada Flutter.
+
+Jawab:
+Mekanisme pengiriman data dimulai ketika pengguna mengklik tombol (misalnya "All Products"), memicu widget FutureBuilder yang memanggil fungsi asinkron (misalnya fetchProducts). Fungsi ini menggunakan CookieRequest.get() untuk mengirim permintaan HTTP GET ke endpoint JSON Django. Django memproses permintaan, mengambil data dari database, lalu mengembalikannya sebagai string JSON. Flutter menerima string JSON, mendekodekannya, memetakan data ke model Dart (ProductEntry), dan akhirnya FutureBuilder membangun widget ListView/Gridview yang menampilkan data tersebut (misalnya name dan price) ke antarmuka pengguna.
+
+Jelaskan mekanisme autentikasi dari login, register, hingga logout. Mulai dari input data akun pada Flutter ke Django hingga selesainya proses autentikasi oleh Django dan tampilnya menu pada Flutter.
+
+Jawab:
+Mekanisme autentikasi dimulai ketika pengguna menginput kredensial di Flutter. Data dikirim menggunakan CookieRequest.postJson() ke endpoint Django (/auth/register/ atau /auth/login/). Django memvalidasi data; jika login berhasil, Django membuat cookie sesi dan mengirimkannya kembali ke Flutter. Instance CookieRequest di Flutter secara otomatis menyimpan cookies ini, menandakan status login berhasil. Setelah itu, Flutter menavigasi ke menu utama. Proses logout terjadi ketika Flutter memanggil CookieRequest.logout() ke endpoint Django (/auth/logout/); Django menghapus cookie sesi di server dan memerintahkan browser/aplikasi untuk menghapusnya, dan Flutter kemudian kembali ke halaman login.
+
+Jelaskan bagaimana cara kamu mengimplementasikan checklist di atas secara step-by-step! (bukan hanya sekadar mengikuti tutorial).
+
+Jawab:
+-Membuat model Product (dengan user Foreign Key) dan views (list JSON, detail view, create view) di app main Django, dan mengkonfigurasi urls.py.
+
+- Menginstal pbp_django_auth dan provider, serta membuat main.dart dengan ChangeNotifierProvider untuk membagikan CookieRequest.
+
+- Membuat LoginPage dan RegisterPage yang menggunakan CookieRequest.login() dan postJson() untuk berinteraksi dengan endpoint Django.
+
+- Membuat model Dart (ProductEntry), lalu membuat ProductEntryListPage dengan FutureBuilder untuk memanggil API list JSON (request.get('/json/')) dan menampilkan data ke ListView menggunakan ProductEntryCard.
+
+- Membuat ProductDetailPage yang menerima objek ProductEntry sebagai parameter, lalu menampilkan semua atribut produk, dan menambahkan tombol "Back".
+
+- Menambahkan view di Django (/my-json/) untuk memfilter produk berdasarkan request.user dan memodifikasi ProductEntryListPage di Flutter agar dapat menerima parameter untuk memanggil endpoint /my-json/ saat tombol "My Products" ditekan.
+
+- Menambahkan tombol logout di LeftDrawer dan menghapus logika logout yang redundan dari ItemCard.
